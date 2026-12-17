@@ -1,0 +1,43 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding Guide",
+      "owner": "Mona Lisa",
+      "status": "On track",
+      "recentActivity": "Merged the first-time setup checklist and screenshots yesterday.",
+      "priority": "High",
+      "summary": "A friendly walkthrough that gets new contributors to their first pull request in under an hour."
+    },
+    {
+      "name": "Accessibility Audit and Remediation for the Public Documentation Website",
+      "owner": "Hubot",
+      "status": "At risk",
+      "recentActivity": "Audit found 14 contrast issues; fixes are waiting on design review.",
+      "priority": "High",
+      "summary": "Bring every docs page up to WCAG AA so everyone can read and navigate it."
+    },
+    {
+      "name": "CI Pipeline Speedup",
+      "owner": "Octocat",
+      "status": "Blocked",
+      "recentActivity": "Waiting for larger runners to be approved before caching changes can ship.",
+      "priority": "Medium",
+      "summary": "Cut average build time in half so reviews get feedback faster."
+    },
+    {
+      "name": "Release Notes Automation",
+      "owner": "Copilot Crew",
+      "status": "Complete",
+      "recentActivity": "Shipped v1.0 and generated notes for the latest two releases.",
+      "priority": "Low",
+      "summary": "Draft release notes automatically from labeled pull requests."
+    },
+    {
+      "name": "Community Office Hours",
+      "owner": "Ada Devrel",
+      "status": "Planning",
+      "recentActivity": "Collecting time-zone preferences from the contributor survey.",
+      "priority": "Medium"
+    }
+  ]
+}

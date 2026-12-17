@@ -1,0 +1,384 @@
+/* ==========================================================================
+   Project Pulse — dashboard styles
+   Owner: Designer. Consumes the markup/class contract in docs/project-pulse-plan.md.
+   No external fonts, frameworks, or images.
+   ========================================================================== */
+
+/* ---------- Design tokens ---------- */
+:root {
+  /* Surfaces */
+  --pp-bg: #f1f5f9;              /* page background (slate-100) */
+  --pp-bg-accent: #e0e7ff;       /* header gradient tint */
+  --pp-surface: #ffffff;         /* card background */
+  --pp-border: #e2e8f0;
+
+  /* Text — contrast measured against --pp-surface (#fff) */
+  --pp-text: #1e293b;            /* 14.6:1 */
+  --pp-text-muted: #475569;      /* 7.6:1 (6.9:1 on --pp-bg) */
+  --pp-heading: #0f172a;         /* 17.9:1 */
+
+  /* Brand / focus */
+  --pp-brand: #4338ca;           /* indigo-700, 7.9:1 on white */
+  --pp-focus: #2563eb;
+
+  /* Status badges: text on tint (all ≥ 7:1) */
+  --pp-on-track-fg: #14532d;   --pp-on-track-bg: #dcfce7;   --pp-on-track-bd: #86efac;
+  --pp-at-risk-fg:  #713f12;   --pp-at-risk-bg:  #fef3c7;   --pp-at-risk-bd:  #fcd34d;
+  --pp-blocked-fg:  #7f1d1d;   --pp-blocked-bg:  #fee2e2;   --pp-blocked-bd:  #fca5a5;
+  --pp-complete-fg: #1e3a8a;   --pp-complete-bg: #dbeafe;   --pp-complete-bd: #93c5fd;
+  --pp-planning-fg: #4c1d95;   --pp-planning-bg: #ede9fe;   --pp-planning-bd: #c4b5fd;
+  --pp-unknown-fg:  #374151;   --pp-unknown-bg:  #f3f4f6;   --pp-unknown-bd:  #d1d5db;
+
+  /* Priority chips (text on tint, all ≥ 6:1) + card accent stripe */
+  --pp-high-fg:   #9a3412;  --pp-high-bg:   #ffedd5;  --pp-high-accent:   #ea580c;
+  --pp-medium-fg: #854d0e;  --pp-medium-bg: #fef9c3;  --pp-medium-accent: #ca8a04;
+  --pp-low-fg:    #115e59;  --pp-low-bg:    #ccfbf1;  --pp-low-accent:    #0d9488;
+  --pp-prio-unknown-fg: #374151; --pp-prio-unknown-bg: #f3f4f6; --pp-prio-unknown-accent: #9ca3af;
+
+  /* Messages */
+  --pp-info-fg: #1e293b;  --pp-info-bg: #ffffff;  --pp-info-bd: #cbd5e1;
+  --pp-error-fg: #7c2d12; --pp-error-bg: #fff7ed; --pp-error-bd: #fdba74; /* 8.5:1, warm not alarming */
+
+  /* Shape & depth */
+  --pp-radius-lg: 16px;
+  --pp-radius-md: 10px;
+  --pp-radius-pill: 999px;
+  --pp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --pp-shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 10px 20px -6px rgba(15, 23, 42, 0.12);
+  --pp-shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.10), 0 20px 32px -8px rgba(15, 23, 42, 0.18);
+
+  /* Spacing */
+  --pp-space-1: 0.25rem;
+  --pp-space-2: 0.5rem;
+  --pp-space-3: 0.75rem;
+  --pp-space-4: 1rem;
+  --pp-space-5: 1.5rem;
+  --pp-space-6: 2rem;
+
+  --pp-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%; /* respects user setting; 16px default */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--pp-font);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--pp-text);
+  background:
+    linear-gradient(180deg, var(--pp-bg-accent) 0, var(--pp-bg) 320px) no-repeat,
+    var(--pp-bg);
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pp-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- Layout ---------- */
+.dashboard {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--pp-space-6) var(--pp-space-5) 3rem;
+}
+
+.dashboard-header {
+  margin-bottom: var(--pp-space-5);
+  padding-bottom: var(--pp-space-4);
+  border-bottom: 1px solid var(--pp-border);
+}
+
+.dashboard-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--pp-space-3);
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--pp-heading);
+}
+
+/* Decorative "pulse" dot beside the title (no content, so not announced) */
+.dashboard-title::before {
+  content: "";
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--pp-brand);
+  box-shadow: 0 0 0 0.18em rgba(67, 56, 202, 0.18);
+}
+
+.dashboard-subtitle {
+  margin: var(--pp-space-2) 0 0;
+  max-width: 65ch;
+  font-size: 1.0625rem;
+  color: var(--pp-text-muted);
+}
+
+/* Loading / empty / error */
+.dashboard-message {
+  margin: 0 0 var(--pp-space-5);
+  padding: var(--pp-space-3) var(--pp-space-4);
+  border: 1px solid var(--pp-info-bd);
+  border-left: 4px solid var(--pp-brand);
+  border-radius: var(--pp-radius-md);
+  background: var(--pp-info-bg);
+  color: var(--pp-info-fg);
+  box-shadow: var(--pp-shadow-sm);
+}
+
+/* Hide the box when the script clears the message */
+.dashboard-message:empty {
+  display: none;
+}
+
+.dashboard-message.is-error {
+  border-color: var(--pp-error-bd);
+  border-left-color: var(--pp-high-accent);
+  background: var(--pp-error-bg);
+  color: var(--pp-error-fg);
+  font-weight: 500;
+}
+
+/* ---------- Grid ---------- */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: var(--pp-space-5);
+  align-items: stretch;
+}
+
+/* ---------- Card ---------- */
+.project-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pp-space-3);
+  min-width: 0;
+  padding: var(--pp-space-5);
+  padding-left: calc(var(--pp-space-5) + 2px);
+  background: var(--pp-surface);
+  border: 1px solid var(--pp-border);
+  border-left: 6px solid var(--pp-prio-unknown-accent);
+  border-radius: var(--pp-radius-lg);
+  box-shadow: var(--pp-shadow-md);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.project-card:hover,
+.project-card:focus-within {
+  transform: translateY(-3px);
+  box-shadow: var(--pp-shadow-lg);
+}
+
+/* Card accent stripe by priority (redundant with the labeled .priority chip) */
+.project-card.priority-high    { border-left-color: var(--pp-high-accent); }
+.project-card.priority-medium  { border-left-color: var(--pp-medium-accent); }
+.project-card.priority-low     { border-left-color: var(--pp-low-accent); }
+.project-card.priority-unknown { border-left-color: var(--pp-prio-unknown-accent); }
+
+.project-card > * {
+  margin: 0;
+}
+
+.project-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--pp-heading);
+  overflow-wrap: anywhere;
+}
+
+.project-owner {
+  color: var(--pp-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.field-label {
+  display: inline-block;
+  margin-right: var(--pp-space-1);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pp-text-muted);
+}
+
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pp-space-2);
+  padding: var(--pp-space-1) 0;
+}
+
+/* ---------- Status badge ---------- */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  max-width: 100%;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--pp-unknown-bd);
+  border-radius: var(--pp-radius-pill);
+  background: var(--pp-unknown-bg);
+  color: var(--pp-unknown-fg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Decorative status dot (text label carries the meaning) */
+.status-badge::before {
+  content: "";
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-on-track { color: var(--pp-on-track-fg); background: var(--pp-on-track-bg); border-color: var(--pp-on-track-bd); }
+.status-at-risk  { color: var(--pp-at-risk-fg);  background: var(--pp-at-risk-bg);  border-color: var(--pp-at-risk-bd); }
+.status-blocked  { color: var(--pp-blocked-fg);  background: var(--pp-blocked-bg);  border-color: var(--pp-blocked-bd); }
+.status-complete { color: var(--pp-complete-fg); background: var(--pp-complete-bg); border-color: var(--pp-complete-bd); }
+.status-planning { color: var(--pp-planning-fg); background: var(--pp-planning-bg); border-color: var(--pp-planning-bd); }
+.status-unknown  { color: var(--pp-unknown-fg);  background: var(--pp-unknown-bg);  border-color: var(--pp-unknown-bd); }
+
+/* Non-color shape cues on the dot: blocked = square, at-risk = diamond, unknown = hollow */
+.status-blocked::before { border-radius: 1px; }
+.status-at-risk::before { border-radius: 1px; transform: rotate(45deg); }
+.status-unknown::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+
+/* ---------- Priority chip ---------- */
+/* Scoped to the chip span so the same modifier on .project-card doesn't pick up chip styles */
+.priority {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  max-width: 100%;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--pp-radius-md);
+  background: var(--pp-prio-unknown-bg);
+  color: var(--pp-prio-unknown-fg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.priority .field-label {
+  margin-right: 0;
+  font-size: 0.6875rem;
+  color: inherit;
+  opacity: 1;
+}
+
+.priority.priority-high    { background: var(--pp-high-bg);   color: var(--pp-high-fg); }
+.priority.priority-medium  { background: var(--pp-medium-bg); color: var(--pp-medium-fg); }
+.priority.priority-low     { background: var(--pp-low-bg);    color: var(--pp-low-fg); }
+.priority.priority-unknown { background: var(--pp-prio-unknown-bg); color: var(--pp-prio-unknown-fg); }
+
+/* High priority gets extra non-color emphasis: a solid outline */
+.priority.priority-high {
+  box-shadow: inset 0 0 0 1.5px var(--pp-high-fg);
+}
+
+/* ---------- Activity & summary ---------- */
+.project-activity {
+  padding: var(--pp-space-3);
+  border-radius: var(--pp-radius-md);
+  background: var(--pp-bg);
+  color: var(--pp-text);
+  overflow-wrap: anywhere;
+}
+
+.project-activity .field-label {
+  display: block;
+  margin: 0 0 var(--pp-space-1);
+}
+
+.project-summary {
+  margin-top: auto; /* pins summary to the bottom of equal-height cards */
+  padding-top: var(--pp-space-3);
+  border-top: 1px dashed var(--pp-border);
+  color: var(--pp-text-muted);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 600px) {
+  .dashboard {
+    padding: var(--pp-space-5) var(--pp-space-4) var(--pp-space-6);
+  }
+
+  .dashboard-header {
+    margin-bottom: var(--pp-space-4);
+  }
+
+  .dashboard-subtitle {
+    font-size: 1rem;
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr;
+    gap: var(--pp-space-4);
+  }
+
+  .project-card {
+    padding: var(--pp-space-4);
+    border-radius: var(--pp-radius-md);
+  }
+
+  .project-name {
+    font-size: 1.125rem;
+  }
+}
+
+/* ---------- Motion & forced colors ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .project-card {
+    transition: none;
+  }
+
+  .project-card:hover,
+  .project-card:focus-within {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .project-card,
+  .status-badge,
+  .priority,
+  .dashboard-message {
+    border: 1px solid CanvasText;
+  }
+
+  .status-badge::before {
+    background: CanvasText;
+  }
+}

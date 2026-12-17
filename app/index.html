@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <h1 class="dashboard-title">Project Pulse</h1>
+        <p class="dashboard-subtitle">Status, recent activity and priority for every project on Mona's team.</p>
+      </header>
+
+      <p class="dashboard-message" role="status" aria-live="polite">Loading projects…</p>
+
+      <section class="project-grid" aria-label="Projects"></section>
+    </main>
+
+    <script>
+      "use strict";
+
+      const DATA_URL = "project-data.json";
+      const NOT_SPECIFIED = "Not specified";
+      const KNOWN_STATUSES = ["on-track", "at-risk", "blocked", "complete", "planning"];
+      const KNOWN_PRIORITIES = ["high", "medium", "low"];
+
+      // Convert any value to trimmed display text, or "" if missing.
+      function toText(value) {
+        if (value === undefined || value === null) {
+          return "";
+        }
+        return String(value).trim();
+      }
+
+      // "On track" -> "on-track"; anything not in the allowed list -> "unknown".
+      function toClassSuffix(value, allowedSuffixes) {
+        const slug = toText(value).toLowerCase().replace(/\s+/g, "-");
+        return allowedSuffixes.includes(slug) ? slug : "unknown";
+      }
+
+      function statusClass(status) {
+        return "status-" + toClassSuffix(status, KNOWN_STATUSES);
+      }
+
+      function priorityClass(priority) {
+        return "priority-" + toClassSuffix(priority, KNOWN_PRIORITIES);
+      }
+
+      function displayText(value) {
+        return toText(value) || NOT_SPECIFIED;
+      }
+
+      function createLabeledText(tagName, className, label, value) {
+        const element = document.createElement(tagName);
+        element.className = className;
+        const labelElement = document.createElement("span");
+        labelElement.className = "field-label";
+        labelElement.textContent = label;
+        element.appendChild(labelElement);
+        element.appendChild(document.createTextNode(" " + displayText(value)));
+        return element;
+      }
+
+      function createProjectCard(project) {
+        const safeProject = project && typeof project === "object" ? project : {};
+        const status = safeProject.status;
+        const recentActivity = safeProject.recentActivity;
+        const priority = safeProject.priority;
+        const summary = toText(safeProject.summary);
+
+        const card = document.createElement("article");
+        card.className = "project-card " + priorityClass(priority);
+
+        const name = document.createElement("h2");
+        name.className = "project-name";
+        name.textContent = displayText(safeProject.name);
+        card.appendChild(name);
+
+        card.appendChild(createLabeledText("p", "project-owner", "Owner", safeProject.owner));
+
+        const meta = document.createElement("div");
+        meta.className = "project-meta";
+
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "status-badge " + statusClass(status);
+        statusBadge.textContent = displayText(status);
+        meta.appendChild(statusBadge);
+
+        meta.appendChild(
+          createLabeledText("span", "priority " + priorityClass(priority), "Priority", priority)
+        );
+        card.appendChild(meta);
+
+        card.appendChild(
+          createLabeledText("p", "project-activity", "Recent activity", recentActivity)
+        );
+
+        if (summary) {
+          const summaryElement = document.createElement("p");
+          summaryElement.className = "project-summary";
+          summaryElement.textContent = summary;
+          card.appendChild(summaryElement);
+        }
+
+        return card;
+      }
+
+      function showMessage(messageElement, text, isError) {
+        messageElement.textContent = text;
+        messageElement.classList.toggle("is-error", Boolean(isError));
+        messageElement.hidden = text === "";
+      }
+
+      async function loadProjects() {
+        const response = await fetch(DATA_URL);
+        if (!response.ok) {
+          throw new Error("Could not load " + DATA_URL + " (HTTP " + response.status + ").");
+        }
+
+        let data;
+        try {
+          data = await response.json();
+        } catch (parseError) {
+          throw new Error(DATA_URL + " is not valid JSON: " + parseError.message);
+        }
+
+        if (!data || !Array.isArray(data.projects)) {
+          throw new Error(DATA_URL + " must contain a top-level \"projects\" array.");
+        }
+        return data.projects;
+      }
+
+      async function renderDashboard() {
+        const messageElement = document.querySelector(".dashboard-message");
+        const gridElement = document.querySelector(".project-grid");
+
+        showMessage(messageElement, "Loading projects…", false);
+        gridElement.replaceChildren();
+
+        let projects;
+        try {
+          projects = await loadProjects();
+        } catch (error) {
+          console.error("Project Pulse failed to load project data:", error);
+          let text = "Sorry, project data could not be loaded. " + error.message;
+          if (window.location.protocol === "file:") {
+            text += " This page was opened as a local file, so the browser blocked loading data." +
+              " Use Run and Debug → \"Run Project Pulse Dashboard\" to serve it over http.";
+          } else {
+            text += " If you opened this file directly, use \"Run Project Pulse Dashboard\" instead.";
+          }
+          showMessage(messageElement, text, true);
+          return;
+        }
+
+        if (projects.length === 0) {
+          showMessage(messageElement, "No projects to show yet.", false);
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        let renderedCount = 0;
+        projects.forEach(function (project, index) {
+          try {
+            fragment.appendChild(createProjectCard(project));
+            renderedCount += 1;
+          } catch (cardError) {
+            console.error("Project Pulse skipped project at index " + index + ":", cardError);
+          }
+        });
+        gridElement.appendChild(fragment);
+
+        const noun = renderedCount === 1 ? "project" : "projects";
+        showMessage(messageElement, "Showing " + renderedCount + " " + noun + ".", false);
+      }
+
+      renderDashboard();
+    </script>
+  </body>
+</html>
